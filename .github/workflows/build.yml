@@ -16,8 +16,8 @@ jobs:
    name: Build, test and analyze
    runs-on: windows-latest
    env:
-     SONAR_PROJECT_KEY: IyCS-2026_ICS2026backend
-     SONAR_ORGANIZATION: iycs-2026
+     SONAR_PROJECT_KEY: mati029_ICS2026-backend
+     SONAR_ORGANIZATION: mati029
      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
    steps:
      - name: Checkout
