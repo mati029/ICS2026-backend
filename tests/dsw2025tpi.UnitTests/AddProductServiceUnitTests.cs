@@ -103,4 +103,22 @@ public class AddProductServiceUnitTests
 
         _repository.VerifyNoOtherCalls();
     }
+
+    [Theory]
+    [InlineData("", "Teclado")]
+    [InlineData("   ", "Teclado")]
+    [InlineData("SKU-001", "")]
+    [InlineData("SKU-001", "   ")]
+    public async Task AddProduct_WithEmptySkuOrName_ThrowsWithoutAccessingRepository(string sku, string name)
+    {
+        // Arrange
+        var request = _request with { Sku = sku, Name = name };
+
+        // Act
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() => _service.AddProduct(request));
+
+        // Assert
+        Assert.Equal("El sku y el nombre son requerido", exception.Message);
+        _repository.VerifyNoOtherCalls();
+    }
 }
