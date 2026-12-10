@@ -41,7 +41,11 @@ public class OrdersController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetOrderById(Guid id)
     {
-        _logger.LogInformation("Recibida solicitud GET /api/orders/{OrderId}", id);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Recibida solicitud GET /api/orders/{OrderId}", id);
+        }
+
         var order = await _service.GetOrderById(id);
         return Ok(order);
     }
@@ -50,7 +54,11 @@ public class OrdersController : ControllerBase
     [HttpPut("{id}/status")]
     public async Task<IActionResult> UpdateOrderStatus(Guid id, [FromBody] string newStatus) // Ojo: simplifiqué a string, o usá tu DTO UpdateStatus
     {
-        _logger.LogInformation("Recibida solicitud PUT /api/orders/{OrderId}/status", id);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Recibida solicitud PUT /api/orders/{OrderId}/status", id);
+        }
+
         var updated = await _service.UpdateOrderStatus(id, newStatus);
         return Ok(updated);
     }

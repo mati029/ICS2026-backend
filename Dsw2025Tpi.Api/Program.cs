@@ -1,3 +1,4 @@
+using Dsw2025Tpi.Api.Configurations;
 using Dsw2025Tpi.Api.NewFolder;
 using Dsw2025Tpi.Application.Services;
 using Dsw2025Tpi.Data;
@@ -16,8 +17,13 @@ using System.Text.Json.Serialization;
 
 namespace Dsw2025Tpi.Api;
 
-public class Program
+public partial class Program
 {
+    private static readonly JsonSerializerOptions AdminJsonSerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+    };
+
     public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -75,12 +81,13 @@ public class Program
 
         builder.Services.AddHealthChecks();
 
+        var connectionString = builder.Configuration.GetConnectionString("Dsw2025TpiEntities") 
+        ?? throw new InvalidOperationException("Falta la cadena de conexi√≥n.");
         builder.Services.AddDbContext<AuthenticateContext>(options =>
         {
-            options.UseSqlServer(builder.Configuration.GetConnectionString("Dsw2025TpiEntities"));
+            options.UseSqlServer(connectionString);
         });
 
-        // --- AQUÕ EST¡ EL CAMBIO ---
         builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
         {
             options.Password = new PasswordOptions
@@ -96,7 +103,7 @@ public class Program
 
 
         var jwtConfig = builder.Configuration.GetSection("Jwt");
-        var keyText = jwtConfig["Key"] ?? throw new ArgumentNullException("JWT Key");
+        var keyText = jwtConfig["Key"] ?? throw new InvalidOperationException("La configuraci√≥n Jwt:Key es obligatoria.");
         var key = Encoding.UTF8.GetBytes(keyText);
 
         builder.Services.AddAuthentication(options =>
@@ -175,10 +182,7 @@ public class Program
                 if (File.Exists(jsonFilePath))
                 {
                     string json = await File.ReadAllTextAsync(jsonFilePath);
-                    var adminsToSeed = JsonSerializer.Deserialize<List<AdminUser>>(json, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true,
-                    });
+                    var adminsToSeed = JsonSerializer.Deserialize<List<AdminUser>>(json, AdminJsonSerializerOptions);
 
                     if (adminsToSeed != null)
                     {
@@ -235,11 +239,10 @@ public class Program
             }
         }
         // Configure the HTTP request pipeline.
-        if (app.Environment.IsDevelopment())
-        {
+        
             app.UseSwagger();
             app.UseSwaggerUI();
-        }
+    
 
         app.UseHttpsRedirection();
         app.UseCors("AllowFrontend");

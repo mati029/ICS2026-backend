@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 
+namespace Dsw2025Tpi.Api.Configurations;
+
 public class SpanishIdentityErrorDescriber : IdentityErrorDescriber
 {
     public override IdentityError DefaultError()
@@ -27,12 +29,12 @@ public class SpanishIdentityErrorDescriber : IdentityErrorDescriber
         return new IdentityError { Code = nameof(LoginAlreadyAssociated), Description = "Un usuario con ese login ya existe." };
     }
 
-    public override IdentityError InvalidUserName(string userName)
+    public override IdentityError InvalidUserName(string? userName)
     {
         return new IdentityError { Code = nameof(InvalidUserName), Description = $"El usuario '{userName}' no es válido, solo puede contener letras o dígitos." };
     }
 
-    public override IdentityError InvalidEmail(string email)
+    public override IdentityError InvalidEmail(string? email)
     {
         return new IdentityError { Code = nameof(InvalidEmail), Description = $"El email '{email}' no es válido." };
     }
@@ -47,7 +49,7 @@ public class SpanishIdentityErrorDescriber : IdentityErrorDescriber
         return new IdentityError { Code = nameof(DuplicateEmail), Description = $"El email '{email}' ya está en uso." };
     }
 
-    public override IdentityError InvalidRoleName(string role)
+    public override IdentityError InvalidRoleName(string? role)
     {
         return new IdentityError { Code = nameof(InvalidRoleName), Description = $"El rol '{role}' no es válido." };
     }

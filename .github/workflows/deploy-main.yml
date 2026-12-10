@@ -1,0 +1,23 @@
+name: Build, Test and Deploy to Azure App Service (Publish Profile)
+
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+    branches: [development, main]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: ics-backend
+
+jobs:
+  # ============================================================
+  # JOB 1: Ejecución de Pruebas Automatizadas (Quality Gate)
+  # ============================================================
+  run-tests: -
+
+  # ============================================================
+  # JOB 2: Construcción Docker y Despliegue a Azure
+  # (Solo se ejecuta si 'run-tests' finaliza exitosamente)
+  # ============================================================
+  build-and-deploy: -

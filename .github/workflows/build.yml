@@ -1,0 +1,81 @@
+name: SonarCloud analysis
+
+on:
+ push:
+   branches: [main, development]
+ pull_request:
+   types: [opened, synchronize, reopened]
+   branches: [main, development]
+ workflow_dispatch:
+
+permissions:
+ contents: read
+
+jobs:
+ build:
+   name: Build, test and analyze
+   runs-on: windows-latest
+   env:
+     SONAR_PROJECT_KEY: IyCS-2026_ICS2026backend
+     SONAR_ORGANIZATION: iycs-2026
+     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+   steps:
+     - name: Checkout
+       uses: actions/checkout@v4
+       with:
+         fetch-depth: 0
+
+     - name: Set up JDK 21
+       uses: actions/setup-java@v4
+       with:
+         java-version: '21'
+         distribution: zulu
+
+     - name: Set up .NET 8 SDK
+       uses: actions/setup-dotnet@v4
+       with:
+         dotnet-version: 8.0.x
+
+     - name: Cache SonarCloud packages
+       uses: actions/cache@v4
+       with:
+         path: ~\.sonar\cache
+         key: ${{ runner.os }}-sonar
+         restore-keys: ${{ runner.os }}-sonar
+
+     - name: Install SonarScanner
+       shell: pwsh
+       run: dotnet tool install --global dotnet-sonarscanner --version 12.1.0
+
+     - name: Begin SonarCloud analysis
+       id: sonar_begin
+       shell: pwsh
+       run: |
+         if ([string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) {
+           throw "GitHub Actions secret SONAR_TOKEN is required."
+         }
+
+         dotnet sonarscanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" "/d:sonar.token=$env:SONAR_TOKEN" "/d:sonar.cs.opencover.reportsPaths=**/TestResults/**/coverage.opencover*.xml" "/d:sonar.exclusions=**/bin/**,**/obj/**,**/Migrations/**"
+         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+     - name: Build solution
+       shell: pwsh
+       run: |
+         dotnet build Dsw2025Tpi.sln --no-incremental --configuration Release
+         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+     - name: Run tests and collect OpenCover
+       shell: pwsh
+       run: |
+         dotnet test tests/dsw2025tpi.UnitTests/dsw2025tpi.UnitTests.csproj --no-build --configuration Release --results-directory tests/dsw2025tpi.UnitTests/TestResults -- --coverlet --coverlet-output-format opencover
+         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+         dotnet test tests/dsw2025tpi.IntegrationTests/dsw2025tpi.IntegrationTests.csproj --no-build --configuration Release --results-directory tests/dsw2025tpi.IntegrationTests/TestResults -- --coverlet --coverlet-output-format opencover
+         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+     - name: End SonarCloud analysis
+       if: always() && steps.sonar_begin.outcome == 'success'
+       shell: pwsh
+       run: |
+         dotnet sonarscanner end "/d:sonar.token=$env:SONAR_TOKEN"
+         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

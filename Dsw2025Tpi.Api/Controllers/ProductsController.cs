@@ -30,7 +30,7 @@ public class ProductsController : ControllerBase
        
         var result =  await _service.GetProducts(filter);
 
-        if (result.ProductItems == null || !result.ProductItems.Any())
+        if (result.ProductItems == null || result.ProductItems.Count == 0)
         {
             _logger.LogWarning("No se encontraron productos activos.");
             return NoContent();
@@ -47,7 +47,7 @@ public class ProductsController : ControllerBase
 
         var result = await _service.GetProducts(request, includeInactive: true);
 
-        if (result.ProductItems == null || !result.ProductItems.Any())
+        if (result.ProductItems == null || result.ProductItems.Count == 0)
         {
             
             Response.Headers.Append("X-Message", "There are no products found");
@@ -61,7 +61,11 @@ public class ProductsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetProductById(Guid id)
     {
-        _logger.LogInformation("Recibida solicitud GET /api/products/{ProductId}", id);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Recibida solicitud GET /api/products/{ProductId}", id);
+        }
+
         var product = await _service.GetProductById(id);
         return Ok(product);
     }
@@ -80,7 +84,11 @@ public class ProductsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateProduct(Guid id, [FromBody] ProductModel.Request request)
     {
-        _logger.LogInformation("Recibida solicitud PUT /api/products/{ProductId}", id);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Recibida solicitud PUT /api/products/{ProductId}", id);
+        }
+
         var updated = await _service.UpdateProduct(id, request);
         return Ok(updated);
     }
@@ -89,7 +97,11 @@ public class ProductsController : ControllerBase
     [HttpPatch("{id}")]
     public async Task<IActionResult> DisableProduct(Guid id)
     {
-        _logger.LogInformation("Recibida solicitud PATCH /api/products/{ProductId} para deshabilitar.", id);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Recibida solicitud PATCH /api/products/{ProductId} para deshabilitar.", id);
+        }
+
         await _service.DisableProduct(id);
         return NoContent();
     }

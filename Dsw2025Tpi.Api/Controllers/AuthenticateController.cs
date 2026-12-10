@@ -48,10 +48,10 @@ namespace Dsw2025Tpi.Api.Controllers
             var role = userRoles.FirstOrDefault() ?? "USER";
 
             Guid? customerId = null;
-            string customerName = user.UserName;
+            string? customerName = user.UserName;
 
             // Comparamos ignorando mayúsculas para evitar errores tontos
-            if (role.ToUpper() == "USER")
+            if (string.Equals(role, "USER", StringComparison.OrdinalIgnoreCase))
             {
                 var customer = await _repository.First<Customer>(c => c.Email == user.Email);
 
@@ -62,7 +62,7 @@ namespace Dsw2025Tpi.Api.Controllers
                 }
                 else
                 {
-                    _logger.LogWarning($"El usuario {user.Email} existe en Identity pero no tiene registro en Customers.");
+                    _logger.LogWarning("El usuario {Email} existe en Identity pero no tiene registro en Customers.", user.Email);
                 }
             }
 
